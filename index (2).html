@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LingoAI — розумний помічник для перекладу тексту, голосу та зображень.">
+  <title>LingoAI — розумний перекладач</title>
+  <style>
+    :root {
+      --purple: #7357d9;
+      --purple-dark: #4d35a8;
+      --lavender: #eee9ff;
+      --ink: #25213b;
+      --muted: #716d83;
+      --paper: #fbfaff;
+      --white: #ffffff;
+      --line: #e7e2f5;
+      --green: #23865b;
+      --shadow: 0 16px 45px rgba(75, 54, 145, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink);
+      background: var(--paper); line-height: 1.6;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--purple-dark); }
+    .wrap { width: min(1120px, 92%); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--purple-dark); font-size: 24px; font-weight: 800; text-decoration: none; }
+    .logo-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(135deg, #947cf2, #5a40bd); }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+    nav a { color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+    nav a:hover { color: var(--purple); }
+    .hero { padding: 76px 0 62px; background: radial-gradient(circle at 85% 15%, #e9e2ff 0, transparent 28%), linear-gradient(135deg,#f8f6ff,#fff 65%); }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 45px; }
+    .eyebrow { color: var(--purple); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 12px 0 18px; max-width: 680px; font-size: clamp(38px, 6vw, 62px); line-height: 1.08; letter-spacing: -.04em; }
+    h1 span { color: var(--purple); }
+    .hero p { max-width: 590px; color: var(--muted); font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn { border: 0; border-radius: 13px; padding: 13px 20px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; transition: .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: linear-gradient(135deg, #876cf0, #5b40bd); box-shadow: 0 8px 20px #7357d933; }
+    .btn-light { color: var(--purple-dark); background: var(--lavender); }
+    .hero-card { padding: 28px; border: 1px solid #e5defb; border-radius: 28px; background: white; box-shadow: var(--shadow); transform: rotate(1deg); }
+    .hero-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-weight: 800; }
+    .status { color: var(--green); font-size: 12px; background: #e8f8f0; padding: 6px 10px; border-radius: 99px; }
+    .fake-input { padding: 14px; border: 1px solid var(--line); border-radius: 13px; margin: 10px 0; color: #77718d; background: #fcfbff; }
+    .fake-result { padding: 15px; border-radius: 13px; background: var(--lavender); color: var(--purple-dark); font-weight: 700; }
+    section { padding: 68px 0; }
+    .section-head { max-width: 680px; margin: 0 auto 30px; text-align: center; }
+    .section-head h2 { margin: 8px 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .features { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+    .feature, .panel, .service-card { background: white; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 28px rgba(75,54,145,.05); }
+    .feature { padding: 22px; }
+    .feature-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--lavender); font-size: 22px; }
+    .feature h3 { margin: 14px 0 6px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+    .catalog-tools { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .field { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); outline: none; }
+    .field:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #7357d91a; }
+    .service-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .service-card { padding: 21px; display: flex; flex-direction: column; }
+    .service-card .emoji { font-size: 28px; }
+    .service-card h3 { margin: 10px 0 5px; }
+    .service-card p { color: var(--muted); font-size: 14px; margin: 0 0 16px; flex: 1; }
+    .price { color: var(--purple-dark); font-weight: 800; margin-bottom: 13px; }
+    .tag { display: inline-block; width: fit-content; padding: 4px 9px; border-radius: 99px; background: #f1edff; color: var(--purple-dark); font-size: 11px; font-weight: 800; }
+    .panel { padding: clamp(20px,4vw,34px); }
+    .calculator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; align-items: start; }
+    .form-row { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 800; }
+    .estimate { padding: 22px; border-radius: 18px; background: linear-gradient(145deg,#f1edff,#faf8ff); }
+    .estimate small { color: var(--muted); }
+    .estimate strong { display: block; color: var(--purple-dark); font-size: 38px; margin: 4px 0; }
+    .note { color: var(--muted); font-size: 12px; }
+    .translator { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .translator textarea { min-height: 145px; resize: vertical; }
+    .translator-box { padding: 16px; background: #fcfbff; border: 1px solid var(--line); border-radius: 16px; }
+    .translator-box textarea { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); }
+    .translator-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .story { display: grid; grid-template-columns: .8fr 1.2fr; gap: 25px; align-items: center; }
+    .story-art { min-height: 260px; display: grid; place-items: center; border-radius: 25px; background: linear-gradient(135deg,#eee9ff,#dcd2ff); font-size: 90px; }
+    .story-copy { color: var(--muted); }
+    .story-copy h2 { color: var(--ink); }
+    .contact-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; }
+    .contact-info { padding: 25px; border-radius: 20px; color: white; background: linear-gradient(145deg,#8065e9,#4f36aa); }
+    .contact-info p { color: #eeeaff; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .contact-form .full { grid-column: 1/-1; }
+    .message { min-height: 22px; color: var(--green); font-size: 13px; font-weight: 700; }
+    footer { padding: 26px 0; color: var(--muted); background: #f0edfa; text-align: center; font-size: 13px; }
+    #toast { position: fixed; right: 20px; bottom: 20px; z-index: 30; max-width: 320px; padding: 14px 18px; color: white; background: #30245f; border-radius: 13px; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: .25s; }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    .empty { grid-column: 1/-1; text-align: center; color: var(--muted); padding: 30px; background: white; border: 1px dashed var(--line); border-radius: 16px; }
+    @media (max-width: 800px) {
+      .hero-grid, .story, .contact-grid { grid-template-columns: 1fr; }
+      .hero-card { max-width: 520px; transform: none; }
+      .features, .service-grid { grid-template-columns: repeat(2,1fr); }
+      nav { gap: 11px; }
+    }
+    @media (max-width: 560px) {
+      .header-inner { padding: 12px 0; align-items: flex-start; flex-direction: column; }
+      nav { width: 100%; gap: 10px 16px; }
+      nav a { font-size: 12px; }
+      .hero { padding: 48px 0; }
+      section { padding: 48px 0; }
+      .features, .service-grid, .catalog-tools, .calculator-grid, .translator, .contact-form { grid-template-columns: 1fr; }
+      .contact-form .full { grid-column: auto; }
+      .hero p { font-size: 16px; }
+    }
+
+    /* LingoAI language quest */
+    .quest-section { background: linear-gradient(135deg,#f5f1ff,#fff 58%,#f0edff); }
+    .quest-shell { max-width:900px; margin:0 auto; padding:26px; border:1px solid #e3dcfb; border-radius:26px; background:#fff; box-shadow:var(--shadow); }
+    .quest-top { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .quest-pill { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:99px; background:#f0ebff; color:var(--purple-dark); font-size:13px; font-weight:800; }
+    .quest-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0; }
+    .quest-stat { padding:13px; border-radius:16px; background:#faf9ff; border:1px solid var(--line); text-align:center; }
+    .quest-stat b { display:block; color:var(--purple-dark); font-size:24px; }
+    .quest-progress { height:9px; background:#eeeaf8; border-radius:99px; overflow:hidden; margin:12px 0 22px; }
+    .quest-progress span { display:block; height:100%; width:0; background:linear-gradient(90deg,#9b83f5,#5b40bd); transition:width .25s; }
+    .quest-question { padding:22px; border-radius:20px; background:#f8f6ff; text-align:center; }
+    .quest-word { margin:10px 0; font-size:clamp(28px,5vw,42px); font-weight:900; color:var(--purple-dark); }
+    .quest-answers { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+    .quest-answer { padding:14px; border:1px solid #ded7f5; border-radius:14px; background:white; color:var(--ink); font-weight:700; cursor:pointer; transition:.18s; }
+    .quest-answer:hover:not(:disabled) { border-color:var(--purple); background:#f6f2ff; transform:translateY(-1px); }
+    .quest-answer:disabled { cursor:default; opacity:.8; }
+    .quest-answer.correct { background:#eaf8f0; border-color:#73c69a; color:#17633c; }
+    .quest-answer.wrong { background:#fff0f1; border-color:#e6a0a6; color:#9b303a; }
+    .quest-feedback { min-height:30px; margin:14px 0 0; text-align:center; font-weight:700; }
+    .quest-bottom { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    .quest-badge { display:inline-block; padding:6px 10px; border-radius:9px; background:#fff5d9; color:#795510; font-size:13px; font-weight:800; }
+    @media(max-width:600px) { .quest-shell{padding:17px}.quest-stats{gap:7px}.quest-stat{padding:10px 5px}.quest-stat b{font-size:20px}.quest-answers{grid-template-columns:1fr} }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="#home"><span class="logo-mark">文</span> LingoAI</a>
+      <nav aria-label="Основна навігація">
+        <a href="#features">Можливості</a>
+        <a href="#catalog">Послуги</a>
+        <a href="#calculator">Калькулятор</a>
+        <a href="#translator">Перекладач</a>
+        <a href="#lingo-game">Гра-квест</a>
+        <a href="#contact">Заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Розумний перекладач для кожного</div>
+          <h1>Світ стає ближчим, коли <span>ми розуміємо</span> одне одного.</h1>
+          <p>LingoAI — цифровий помічник, який допомагає працювати з текстами, мовами та спілкуванням. Навчайтеся, подорожуйте й відкривайте нові можливості без мовних бар’єрів.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#translator">Спробувати перекладач</a>
+            <a class="btn btn-light" href="#catalog">Переглянути послуги</a>
+          </div>
+        </div>
+        <div class="hero-card" aria-label="Приклад вікна перекладу">
+          <div class="hero-card-top"><span>🌐 Швидкий переклад</span><span class="status">● онлайн-концепт</span></div>
+          <div class="fake-input">🇺🇦 Українська · Привіт! Радий знайомству.</div>
+          <div style="text-align:center;color:#9b91b9">↓</div>
+          <div class="fake-result">🇬🇧 English · Hello! Nice to meet you.</div>
+          <p class="note">Приклад оформлення сервісу LingoAI</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Можливості</div>
+          <h2>Усе необхідне для спілкування</h2>
+          <p>Зручні інструменти для навчання, роботи та подорожей.</p>
+        </div>
+        <div class="features">
+          <article class="feature"><div class="feature-icon">✍️</div><h3>Переклад тексту</h3><p>Допомога з перекладом фраз, повідомлень і навчальних матеріалів.</p></article>
+          <article class="feature"><div class="feature-icon">🎙️</div><h3>Голосовий переклад</h3><p>Концепція перекладу усного мовлення для зручного спілкування.</p></article>
+          <article class="feature"><div class="feature-icon">🖼️</div><h3>Переклад зображень</h3><p>Ідея розпізнавання тексту на фотографіях і зображеннях.</p></article>
+          <article class="feature"><div class="feature-icon">💬</div><h3>Діалоги</h3><p>Допомога під час розмови з людьми, які говорять іншими мовами.</p></article>
+          <article class="feature"><div class="feature-icon">📚</div><h3>Для навчання</h3><p>Підтримка під час вивчення іноземних мов і роботи з текстами.</p></article>
+          <article class="feature"><div class="feature-icon">⚡</div><h3>Швидкий підбір</h3><p>Пошук потрібної послуги та попередній розрахунок її вартості.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" style="background:#f4f1fc">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Каталог LingoAI</div>
+          <h2>Оберіть потрібну послугу</h2>
+          <p>Скористайтеся пошуком, фільтром і сортуванням, щоб швидше знайти потрібний варіант.</p>
+        </div>
+        <div class="catalog-tools">
+          <input class="field" id="searchInput" type="search" placeholder="Пошук послуги..." aria-label="Пошук послуги">
+          <select class="field" id="categoryFilter" aria-label="Фільтр за категорією">
+            <option value="all">Усі категорії</option>
+            <option value="Текст">Текст</option>
+            <option value="Мовлення">Мовлення</option>
+            <option value="Зображення">Зображення</option>
+            <option value="Навчання">Навчання</option>
+          </select>
+          <select class="field" id="sortSelect" aria-label="Сортування">
+            <option value="default">За замовчуванням</option>
+            <option value="low">Спочатку дешевші</option>
+            <option value="high">Спочатку дорожчі</option>
+            <option value="name">За назвою</option>
+          </select>
+        </div>
+        <div class="service-grid" id="serviceGrid"></div>
+      </div>
+    </section>
+
+    <section id="calculator">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Розрахунок вартості</div>
+          <h2>Калькулятор перекладу</h2>
+          <p>Вкажіть параметри, щоб отримати попередню вартість послуги.</p>
+        </div>
+        <div class="panel calculator-grid">
+          <div>
+            <div class="form-row"><label for="wordCount">Кількість слів</label><input class="field" id="wordCount" type="number" min="1" max="100000" value="500"></div>
+            <div class="form-row"><label for="topic">Тематика тексту</label><select class="field" id="topic"><option value="1">Звичайний текст</option><option value="1.2">Навчальний або діловий текст (+20%)</option><option value="1.4">Спеціалізований текст (+40%)</option></select></div>
+            <div class="form-row"><label for="urgency">Терміновість</label><select class="field" id="urgency"><option value="1">Звичайна</option><option value="1.5">Термінова (+50%)</option></select></div>
+            <div class="form-row"><label for="languagePair">Мовна пара</label><select class="field" id="languagePair"><option>Українська — Англійська</option><option>Англійська — Українська</option><option>Українська — Польська</option><option>Українська — Німецька</option><option>Інша мовна пара</option></select></div>
+          </div>
+          <div class="estimate">
+            <small>Орієнтовна вартість</small>
+            <strong id="estimatePrice">175 ₴</strong>
+            <p id="estimateDetails">500 слів · звичайний текст · стандартний термін</p>
+            <button class="btn btn-primary" id="useEstimate" type="button">Замовити цю послугу</button>
+            <p class="note">Навчальні тарифи: 0,35 ₴ за слово. Остаточна ціна може відрізнятися. Це демонстраційний калькулятор, а не реальний прайс компанії.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="translator" style="background:#f4f1fc">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Демонстрація</div>
+          <h2>Спробуйте вікно перекладу</h2>
+          <p>Інтерактивний приклад інтерфейсу. Повноцінний переклад за допомогою ШІ потребує підключення окремого сервісу.</p>
+        </div>
+        <div class="panel">
+          <div class="translator">
+            <div class="translator-box">
+              <label for="sourceText">Ваш текст</label>
+              <select class="field" id="sourceLang"><option value="uk">Українська</option><option value="en">Англійська</option></select>
+              <textarea id="sourceText" placeholder="Введіть текст для демонстрації..."></textarea>
+            </div>
+            <div class="translator-box">
+              <label for="translatedText">Результат демонстрації</label>
+              <select class="field" id="targetLang"><option value="en">Англійська</option><option value="uk">Українська</option></select>
+              <textarea id="translatedText" placeholder="Тут з’явиться результат..." readonly></textarea>
+            </div>
+          </div>
+          <div class="translator-controls">
+            <span class="note">Доступні лише кілька прикладів фраз для перевірки роботи кнопки.</span>
+            <button class="btn btn-primary" id="translateBtn" type="button">Перекласти приклад</button>
+          </div>
+          <div class="message" id="translateMessage" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="lingo-game" class="quest-section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">LINGOAI LANGUAGE QUEST</span>
+          <h2>Мовний детектив</h2>
+          <p>Розшифровуй фрази, збирай бали та відкривай нові звання. Кожен раунд — маленька мовна місія!</p>
+        </div>
+        <div class="quest-shell">
+          <div class="quest-top">
+            <span class="quest-pill">🕵️ Місія дня</span>
+            <span class="quest-badge" id="questRank">Новачок</span>
+          </div>
+          <div class="quest-stats">
+            <div class="quest-stat"><b id="questPoints">0</b><span>Мої бали</span></div>
+            <div class="quest-stat"><b id="questRound">0/5</b><span>Питання</span></div>
+            <div class="quest-stat"><b id="questStreak">0</b><span>Правильна серія</span></div>
+          </div>
+          <div class="quest-progress" aria-label="Прогрес гри"><span id="questProgress"></span></div>
+          <div class="quest-question">
+            <div class="eyebrow" id="questDirection">Переклади англійською</div>
+            <div class="quest-word" id="questPrompt">Ready?</div>
+            <p id="questHint">Обери правильний переклад, щоб просунутися далі.</p>
+            <div class="quest-answers" id="questAnswers">
+              <button class="quest-answer" type="button">Почати гру</button>
+            </div>
+            <p class="quest-feedback" id="questFeedback" aria-live="polite">За кожну правильну відповідь — 10 балів.</p>
+          </div>
+          <div class="quest-bottom">
+            <small id="questBest">Рекорд: 0 балів</small>
+            <button class="btn btn-primary" type="button" id="questStart">Почати місію</button>
+          </div>
+          <p style="margin:18px 0 0;color:var(--muted);font-size:13px;text-align:center">
+            Це навчальна гра для практики слів. Бали та звання зберігаються лише у цьому браузері й не є знижкою або грошовою винагородою.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="story">
+      <div class="wrap story">
+        <div class="story-art" aria-hidden="true">🌍💜</div>
+        <div class="story-copy">
+          <div class="eyebrow">Наша історія</div>
+          <h2>Магія порозуміння</h2>
+          <p>Ідея LingoAI з’явилася з простої ситуації: під час подорожі або навчання людина може зіткнутися з мовою, яку ще не знає. У такі моменти важливо мати зручного помічника.</p>
+          <p>LingoAI — концепція цифрового перекладача, який у майбутньому зможе допомагати з текстом, голосом, зображеннями та діалогами в реальному часі.</p>
+          <p><strong>Наша мета — зробити спілкування між людьми з різних країн простішим і доступнішим.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="background:#f4f1fc">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Зв’язок із нами</div>
+          <h2>Залиште заявку</h2>
+          <p>Заповніть форму, щоб сформувати демонстраційну заявку на послугу.</p>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-info">
+            <h3>Є питання щодо перекладу?</h3>
+            <p>Оберіть потрібну послугу та залиште коротке повідомлення. Сайт перевірить дані й сформує текст заявки.</p>
+            <p>💜 Зручно · Зрозуміло · Доступно</p>
+            <p id="clock">Поточний час: --:--:--</p>
+          </div>
+          <form class="panel contact-form" id="requestForm">
+            <div><label for="clientName">Ваше ім’я</label><input class="field" id="clientName" name="name" required minlength="2" placeholder="Наприклад, Софія"></div>
+            <div><label for="clientEmail">Електронна пошта</label><input class="field" id="clientEmail" name="email" type="email" required placeholder="name@example.com"></div>
+            <div class="full"><label for="serviceChoice">Послуга</label><select class="field" id="serviceChoice" name="service"><option>Переклад тексту</option><option>Голосовий переклад</option><option>Переклад зображення</option><option>Навчальний переклад</option><option>Переклад діалогу</option></select></div>
+            <div class="full"><label for="clientMessage">Коментар</label><textarea class="field" id="clientMessage" name="message" rows="3" placeholder="Опишіть, який переклад вам потрібен"></textarea></div>
+            <div class="full"><button class="btn btn-primary" type="submit">Сформувати заявку</button><div class="message" id="formMessage" aria-live="polite"></div></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>LingoAI</strong> — навчальний бізнес-проєкт.</p>
+      <p>Авторка: Глушич Софія · Група 11.6 · 2026</p>
+      <p>Демонстраційний сайт: форми та калькулятор працюють у браузері, але не надсилають дані на сервер.</p>
+    </div>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Клас і об'єкти для моделювання послуг
+    class Service {
+      constructor(name, category, description, price, icon) {
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.price = price;
+        this.icon = icon;
+      }
+    }
+
+    // Масив із шістьма позиціями каталогу
+    const services = [
+      new Service("Переклад тексту", "Текст", "Переклад повідомлень, статей та інших текстових матеріалів.", 0.35, "✍️"),
+      new Service("Переклад документів", "Текст", "Допомога з перекладом навчальних і робочих документів.", 0.45, "📄"),
+      new Service("Голосовий переклад", "Мовлення", "Концепція перекладу усного мовлення під час спілкування.", 0.55, "🎙️"),
+      new Service("Переклад зображень", "Зображення", "Розпізнавання написів на фото та зображеннях — концепція функції.", 0.50, "🖼️"),
+      new Service("Переклад діалогів", "Мовлення", "Допомога у спілкуванні з людьми з інших країн.", 0.60, "💬"),
+      new Service("Навчальний переклад", "Навчання", "Допомога з навчальними текстами та іноземними мовами.", 0.40, "📚")
+    ];
+
+    const serviceGrid = document.getElementById("serviceGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const sortSelect = document.getElementById("sortSelect");
+
+    function renderServices(list) {
+      serviceGrid.innerHTML = "";
+      if (list.length === 0) {
+        serviceGrid.innerHTML = '<div class="empty">За вашим запитом нічого не знайдено. Спробуйте змінити пошук або фільтр.</div>';
+        return;
+      }
+      list.forEach((service) => {
+        const card = document.createElement("article");
+        card.className = "service-card";
+        card.innerHTML = `
+          <span class="emoji">${service.icon}</span>
+          <span class="tag">${service.category}</span>
+          <h3>${service.name}</h3>
+          <p>${service.description}</p>
+          <div class="price">від ${service.price.toFixed(2).replace(".", ",")} ₴ / слово</div>
+          <button class="btn btn-light choose-service" type="button">Обрати послугу</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          document.getElementById("serviceChoice").value = service.name;
+          document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+          showToast("Послугу «" + service.name + "» додано до форми.");
+        });
+        serviceGrid.appendChild(card);
+      });
+    }
+
+    function updateCatalog() {
+      const query = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      let filtered = services.filter((service) => {
+        const matchesText = (service.name + " " + service.description + " " + service.category).toLowerCase().includes(query);
+        const matchesCategory = category === "all" || service.category === category;
+        return matchesText && matchesCategory;
+      });
+
+      if (sortSelect.value === "low") filtered.sort((a, b) => a.price - b.price);
+      if (sortSelect.value === "high") filtered.sort((a, b) => b.price - a.price);
+      if (sortSelect.value === "name") filtered.sort((a, b) => a.name.localeCompare(b.name, "uk"));
+      renderServices(filtered);
+    }
+
+    searchInput.addEventListener("input", updateCatalog);
+    categoryFilter.addEventListener("change", updateCatalog);
+    sortSelect.addEventListener("change", updateCatalog);
+    renderServices(services);
+
+    // Калькулятор: кількість слів × тариф × коефіцієнти
+    const wordCount = document.getElementById("wordCount");
+    const topic = document.getElementById("topic");
+    const urgency = document.getElementById("urgency");
+    const estimatePrice = document.getElementById("estimatePrice");
+    const estimateDetails = document.getElementById("estimateDetails");
+    const baseRate = 0.35;
+
+    function calculatePrice() {
+      let words = Number(wordCount.value);
+      if (!Number.isFinite(words) || words < 1) words = 1;
+      if (words > 100000) words = 100000;
+      wordCount.value = words;
+      const total = words * baseRate * Number(topic.value) * Number(urgency.value);
+      estimatePrice.textContent = total.toLocaleString("uk-UA", { maximumFractionDigits: 2 }) + " ₴";
+      const urgencyText = urgency.value === "1.5" ? "терміновий термін" : "стандартний термін";
+      estimateDetails.textContent = words + " слів · " + topic.options[topic.selectedIndex].text + " · " + urgencyText;
+      return total;
+    }
+    [wordCount, topic, urgency, document.getElementById("languagePair")].forEach((element) => {
+      element.addEventListener("input", calculatePrice);
+      element.addEventListener("change", calculatePrice);
+    });
+    calculatePrice();
+
+    document.getElementById("useEstimate").addEventListener("click", () => {
+      document.getElementById("serviceChoice").value = "Переклад тексту";
+      document.getElementById("clientMessage").value =
+        "Потрібно перекласти " + wordCount.value + " слів. Орієнтовна вартість: " + estimatePrice.textContent + ".";
+      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+      showToast("Дані калькулятора додано до форми заявки.");
+    });
+
+    // Демонстраційний словник: не є підключеним AI-перекладачем
+    const examples = {
+      "привіт": "hello",
+      "дякую": "thank you",
+      "доброго ранку": "good morning",
+      "як справи?": "how are you?",
+      "до побачення": "goodbye",
+      "hello": "привіт",
+      "thank you": "дякую",
+      "good morning": "доброго ранку",
+      "how are you?": "як справи?",
+      "goodbye": "до побачення"
+    };
+
+    document.getElementById("translateBtn").addEventListener("click", () => {
+      const source = document.getElementById("sourceText").value.trim();
+      const from = document.getElementById("sourceLang").value;
+      const to = document.getElementById("targetLang").value;
+      const output = document.getElementById("translatedText");
+      const message = document.getElementById("translateMessage");
+
+      if (!source) {
+        message.textContent = "Спочатку введіть текст для демонстрації.";
+        output.value = "";
+        return;
+      }
+      if (from === to) {
+        message.textContent = "Оберіть різні мови.";
+        output.value = source;
+        return;
+      }
+      const parts = source.toLowerCase().split(/([.!?,;]\s*|\s+)/);
+      const translated = parts.map((part) => examples[part.trim()] || part).join("");
+      output.value = translated;
+      message.textContent = "Показано результат для фраз із невеликого демонстраційного словника.";
+    });
+
+
+    // Гра LingoAI «Мовний детектив»: короткі раунди на переклад
+    const questQuestions = [
+      {word:"journey", answer:"подорож", choices:["подорож","зустріч","покупка","порада"], hint:"A journey can take you to a new city."},
+      {word:"запрошення", answer:"invitation", choices:["instruction","invitation","imagination","information"], hint:"You receive it when someone asks you to come."},
+      {word:"to improve", answer:"покращувати", choices:["забувати","покращувати","порівнювати","пояснювати"], hint:"To make something better."},
+      {word:"comfortable", answer:"зручний", choices:["небезпечний","відомий","зручний","голодний"], hint:"A comfortable chair is nice to sit on."},
+      {word:"відкриття", answer:"discovery", choices:["delivery","discovery","decision","direction"], hint:"Finding something for the first time."},
+      {word:"choose", answer:"обирати", choices:["обирати","пам'ятати","подорожувати","малювати"], hint:"You do this when selecting one option."},
+      {word:"досвід", answer:"experience", choices:["exercise","example","experience","entrance"], hint:"Knowledge you gain by doing something."},
+      {word:"carefully", answer:"уважно", choices:["швидко","уважно","голосно","рідко"], hint:"Do something with attention."},
+      {word:"мета", answer:"goal", choices:["goal","gift","game","group"], hint:"Something you want to achieve."},
+      {word:"friendly", answer:"дружній", choices:["сміливий","дружній","сумний","складний"], hint:"Kind and pleasant to other people."}
+    ];
+    const questState = { questions: [], index: 0, points: 0, streak: 0, locked: false, active: false };
+    const questGet = id => document.getElementById(id);
+    const questSavedBest = Number(localStorage.getItem("lingoQuestBest") || 0);
+    function questRank(points) {
+      if (points >= 50) return "Майстер мов";
+      if (points >= 30) return "Шукач слів";
+      if (points >= 10) return "Мовний дослідник";
+      return "Новачок";
+    }
+    function questUpdateStats() {
+      questGet("questPoints").textContent = questState.points;
+      questGet("questRound").textContent = Math.min(questState.index, 5) + "/5";
+      questGet("questStreak").textContent = questState.streak;
+      questGet("questRank").textContent = questRank(questState.points);
+      questGet("questProgress").style.width = (Math.min(questState.index, 5) / 5 * 100) + "%";
+      questGet("questBest").textContent = "Рекорд: " + Math.max(questSavedBest, Number(localStorage.getItem("lingoQuestBest") || 0)) + " балів";
+    }
+    function questStart() {
+      const pool = [...questQuestions];
+      questState.questions = [];
+      while (questState.questions.length < 5) {
+        const pick = Math.floor(Math.random() * pool.length);
+        questState.questions.push(pool.splice(pick, 1)[0]);
+      }
+      questState.index = 0;
+      questState.points = 0;
+      questState.streak = 0;
+      questState.locked = false;
+      questState.active = true;
+      questUpdateStats();
+      questRenderQuestion();
+    }
+    function questRenderQuestion() {
+      if (questState.index >= 5) {
+        questFinish();
+        return;
+      }
+      const q = questState.questions[questState.index];
+      questGet("questDirection").textContent = q.word.match(/[а-яіїєґ]/i) ? "Переклади англійською" : "Переклади українською";
+      questGet("questPrompt").textContent = q.word;
+      questGet("questHint").textContent = "Обери один із чотирьох варіантів.";
+      questGet("questFeedback").textContent = "За правильну відповідь — 10 балів.";
+      const answers = questGet("questAnswers");
+      answers.replaceChildren();
+      const choices = [...q.choices].sort(() => Math.random() - .5);
+      choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quest-answer";
+        button.textContent = choice;
+        button.addEventListener("click", () => questAnswer(button, choice, q));
+        answers.appendChild(button);
+      });
+      questUpdateStats();
+    }
+    function questAnswer(button, choice, q) {
+      if (questState.locked || !questState.active) return;
+      questState.locked = true;
+      const buttons = [...questGet("questAnswers").querySelectorAll("button")];
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add("correct");
+      });
+      if (choice === q.answer) {
+        questState.points += 10;
+        questState.streak += 1;
+        questGet("questFeedback").textContent = "Правильно! +10 балів. " + q.hint;
+      } else {
+        questState.streak = 0;
+        button.classList.add("wrong");
+        questGet("questFeedback").textContent = "Цього разу ні. Правильна відповідь: " + q.answer + ". " + q.hint;
+      }
+      questState.index += 1;
+      questUpdateStats();
+      questGet("questStart").textContent = questState.index === 5 ? "Показати результат" : "Наступне питання";
+      questGet("questStart").onclick = () => {
+        if (questState.index >= 5) questFinish();
+        else { questState.locked = false; questRenderQuestion(); }
+      };
+    }
+    function questFinish() {
+      questState.active = false;
+      const best = Math.max(Number(localStorage.getItem("lingoQuestBest") || 0), questState.points);
+      localStorage.setItem("lingoQuestBest", String(best));
+      questGet("questPrompt").textContent = questState.points >= 40 ? "Чудова робота!" : "Місію завершено!";
+      questGet("questDirection").textContent = "Твій результат";
+      questGet("questHint").textContent = "Ти правильно відповів(-ла) на " + (questState.points / 10) + " із 5 питань.";
+      questGet("questAnswers").replaceChildren();
+      questGet("questFeedback").textContent = "Отримано " + questState.points + " балів. Звання: " + questRank(questState.points) + ".";
+      questGet("questStart").textContent = "Зіграти ще раз";
+      questGet("questStart").onclick = questStart;
+      questUpdateStats();
+    }
+    questGet("questStart").addEventListener("click", questStart);
+    questUpdateStats();
+
+    // Повідомлення з використанням setTimeout
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    // Годинник з використанням Date та setInterval
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent =
+        "Поточний час: " + now.toLocaleTimeString("uk-UA");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Перевірка форми та створення тексту заявки у браузері
+    document.getElementById("requestForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("clientName").value.trim();
+      const email = document.getElementById("clientEmail").value.trim();
+      const service = document.getElementById("serviceChoice").value;
+      const message = document.getElementById("clientMessage").value.trim();
+      const formMessage = document.getElementById("formMessage");
+
+      if (name.length < 2 || !email.includes("@")) {
+        formMessage.textContent = "Перевірте правильність імені та електронної пошти.";
+        return;
+      }
+
+      // split() і join() використовуються для обробки введеного тексту
+      const cleanMessage = message.split(/\s+/).filter(Boolean).join(" ");
+      const requestText = [
+        "ЗАЯВКА LingoAI",
+        "Ім’я: " + name,
+        "Email: " + email,
+        "Послуга: " + service,
+        "Коментар: " + (cleanMessage || "Не вказано")
+      ].join("\n");
+
+      formMessage.textContent = "Демонстраційну заявку сформовано. Вона не надсилається на сервер.";
+      showToast("Заявку сформовано у браузері.");
+      const blob = new Blob([requestText], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "lingoai-zayavka.txt";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  </script>
+</body>
+</html>
